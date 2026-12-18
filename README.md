@@ -29,7 +29,10 @@
    - Локальная консоль соединений и применённых правил с копированием и очисткой.
 
 ### Сборка и установка APK
-- **Через GitHub Actions:** перейдите во вкладку **Actions → Build Android APK** в вашем форке и скачайте артефакт `zapret-shuffle-android-apk` (`zapret-shuffle-android.apk`).
+- **Скачать готовый APK на телефон (1 нажатие, без распаковки):**
+  - Прямой файл: [`zapret-shuffle-android.apk`](https://github.com/qsdfyjk5-del/zapret-discord-youtube/releases/download/v2.1.0-mobile/zapret-shuffle-android.apk)
+  - Страница релиза: [Releases → `v2.1.0-mobile`](https://github.com/qsdfyjk5-del/zapret-discord-youtube/releases/tag/v2.1.0-mobile)
+- **Через GitHub Actions:** вкладка **Actions → Build Android APK** → артефакт `zapret-shuffle-android-apk`.
 - **Локально (Linux / Android SDK 35 + JDK 11+):**
   ```bash
   ./android/build_apk.sh
