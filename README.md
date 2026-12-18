@@ -1,12 +1,62 @@
 <div align="center">
 
-# <a href="https://github.com/qsdfyjk5-del/zapret-discord-youtube">qsdfyjk5-del/zapret-discord-youtube</a> (Packet Shuffle Fork)
+# <a href="https://github.com/qsdfyjk5-del/zapret-discord-youtube/tree/mobile-android">qsdfyjk5-del/zapret-discord-youtube</a> (Android Mobile GUI + Packet Shuffle)
 
-Модифицированный автономный форк `zapret-discord-youtube` на базе **zapret2 (`winws2.exe`)** с расширенным модулем **перемешивания пакетов** ([`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua)) для обхода DPI.
+Мобильная версия форка `zapret-discord-youtube` под **Android 8.0+ (API 26–35)** с полноценным тёмным **GUI-приложением** (работает **без root** через локальный `VpnService`), а также комплектом для **root-устройств** (Magisk / KernelSU + `nfqws2` + [`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua)).
 
 </div>
 
-## 🔀 Модификации форка (перемешивание пакетов и автономность)
+## 📱 Мобильное Android-приложение с GUI ([`android/`](./android))
+
+Полностью автономное приложение **без внешних VPN-серверов, без телеметрии и без фоновых проверок обновлений**:
+
+### Возможности интерфейса (4 вкладки)
+1. **Главная:**
+   - Крупная кнопка питания **Старт / Стоп** локального TUN-туннеля (`10.215.0.1/30`), индикатор статуса, таймер сессии и живые счётчики (`TCP десинхр.`, `UDP фейки`, `Домены`).
+   - Выбор из 4 мобильных стратегий перемешивания и фрагментации:
+     - **`SHUFFLE MOBILE`** *(рекомендуется)* — фрагментация TLS ClientHello внутри SNI (`tlsrec`) + нарезка TCP со случайным `jitter` + перемешанная пачка из 6 UDP/QUIC-фейков из `bin/*.bin` с RFC-9000 zero-padding.
+     - **`SHUFFLE HOST`** — усиленная разрезка SNI/Host + HTTP `HostCase`/`DomCase` + `udp_shuffle`.
+     - **`SHUFFLE AGGRESSIVE`** — 5 TLS-записей, 6 TCP-сегментов с микрозадержками и 8 UDP-фейков.
+     - **`SHUFFLE LIGHT`** — облегчённая фрагментация без задержек для экономии батареи.
+   - Быстрые переключатели: фильтр по спискам доменов (`lists/`), `QUIC / UDP Shuffle`, автозапуск после перезагрузки и выбор DNS (`Системный`, `8.8.8.8`, `1.1.1.1`, `9.9.9.9`).
+   - Уведомление в шторке с кнопкой **Остановить** и плитка быстрых настроек (**Quick Settings Tile**).
+2. **Тест стратегий:**
+   - Встроенный бенчмарк по [`utils/targets.txt`](./utils/targets.txt) (Discord, YouTube, Google, Cloudflare) с прогресс-баром, замером задержек TLS Handshake и кнопкой **«Применить»** для лучшей стратегии.
+3. **Списки и приложения (Split Tunneling):**
+   - Встроенные списки `list-general.txt`, `list-google.txt`, `list-exclude.txt` + редактор пользовательских доменов и исключений.
+   - Выбор приложений с поиском (режимы: все приложения / только выбранные / все, кроме выбранных).
+4. **Логи и инфо:**
+   - Локальная консоль соединений и применённых правил с копированием и очисткой.
+
+### Сборка и установка APK
+- **Через GitHub Actions:** перейдите во вкладку **Actions → Build Android APK** в вашем форке и скачайте артефакт `zapret-shuffle-android-apk` (`zapret-shuffle-android.apk`).
+- **Локально (Linux / Android SDK 35 + JDK 11+):**
+  ```bash
+  ./android/build_apk.sh
+  # Готовый подписанный APK: android/build/apk/out/zapret-shuffle-android.apk
+  ```
+- Также в `android/` подготовлены стандартные Gradle-файлы (`settings.gradle`, `build.gradle`, `app/build.gradle`) для открытия в Android Studio.
+
+### Root-режим Android ([`android-root/`](./android-root))
+Для устройств с **root (Magisk / KernelSU)** в папке [`android-root/`](./android-root) лежит модуль запуска `nfqws2` через `iptables NFQUEUE` с полным десктопным модулем [`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua) (`multishuffle`, `hostshuffle`, `udp_shuffle`, `seqovl`, `tcp_ts`, `tcp_seq`/`tcp_ack`).
+
+### Автоматические тесты
+```bash
+# Юнит-тесты Android DPI-движка (JVM)
+mkdir -p /tmp/zapret-test-classes
+javac --release 11 -encoding UTF-8 -d /tmp/zapret-test-classes \
+  android/app/src/main/java/com/qsdfyjk5/zapretshuffle/engine/*.java \
+  tests/android/AndroidEngineTests.java
+java -cp /tmp/zapret-test-classes AndroidEngineTests
+
+# Тесты LuaJIT и Windows-стратегий (ветка main)
+luajit tests/test_packet_shuffle.lua
+python3 tests/validate_repo.py
+```
+
+---
+
+## 🔀 Модификации форка (Windows / LuaJIT — ветка `main`)
 
 ### 1. Новый Lua-модуль перемешивания пакетов — [`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua)
 В отличие от стандартных `multisplit` (строго прямой порядок) и `multidisorder` (строго обратный порядок), модуль добавляет три новых функции десинхронизации для `winws2.exe` (LuaJIT 2.1):

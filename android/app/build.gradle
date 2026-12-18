@@ -1,0 +1,25 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.qsdfyjk5.zapretshuffle'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.qsdfyjk5.zapretshuffle'
+        minSdk 26
+        targetSdk 35
+        versionCode 210
+        versionName '2.1.0-mobile'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}

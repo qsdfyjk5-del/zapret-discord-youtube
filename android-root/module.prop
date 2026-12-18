@@ -1,0 +1,6 @@
+id=zapret_shuffle_root
+name=Zapret Shuffle DPI Bypass (Root / nfqws2)
+version=v2.1.0-mobile
+versionCode=210
+author=qsdfyjk5-del
+description=Full packet-shuffling DPI bypass (multishuffle, hostshuffle, udp_shuffle via lua/packet-shuffle.lua + nfqws2) for rooted Android devices (Magisk / KernelSU).

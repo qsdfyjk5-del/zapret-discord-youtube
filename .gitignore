@@ -7,3 +7,8 @@
 
 .vscode/
 /build/
+/android/build/
+/android/app/build/
+/android/.gradle/
+*.keystore
+*.jks

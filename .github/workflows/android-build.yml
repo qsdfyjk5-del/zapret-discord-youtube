@@ -1,0 +1,46 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - mobile-android
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run Android DPI Engine JVM Unit Tests
+        run: |
+          mkdir -p /tmp/zapret-test-classes
+          javac --release 11 -encoding UTF-8 -d /tmp/zapret-test-classes \
+            android/app/src/main/java/com/qsdfyjk5/zapretshuffle/engine/*.java \
+            tests/android/AndroidEngineTests.java
+          java -cp /tmp/zapret-test-classes AndroidEngineTests
+
+      - name: Run LuaJIT & Repo Validation Tests
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq luajit zip
+          luajit tests/test_packet_shuffle.lua
+          python3 tests/validate_repo.py
+
+      - name: Build Signed Debug APK
+        run: |
+          chmod +x android/sync_assets.sh android/build_apk.sh
+          ./android/build_apk.sh
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zapret-shuffle-android-apk
+          path: android/build/apk/out/zapret-shuffle-android.apk
+          retention-days: 30

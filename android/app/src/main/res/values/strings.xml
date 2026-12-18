@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zapret Shuffle</string>
+    <string name="app_version">v2.1.0-mobile</string>
+    <string name="tile_label">Zapret DPI</string>
+
+    <string name="tab_home">Главная</string>
+    <string name="tab_test">Тест</string>
+    <string name="tab_lists">Списки</string>
+    <string name="tab_logs">Логи</string>
+
+    <string name="status_disconnected">Отключён</string>
+    <string name="status_connecting">Запуск…</string>
+    <string name="status_connected">Активен</string>
+
+    <string name="hero_title_off">Обход DPI остановлен</string>
+    <string name="hero_title_on">Обход DPI активен</string>
+    <string name="hero_hint_off">Нажмите кнопку, чтобы запустить локальный TUN-туннель</string>
+    <string name="hero_hint_on">Локальное перемешивание и фрагментация пакетов работают</string>
+
+    <string name="stat_tcp">TCP десинхр.</string>
+    <string name="stat_udp">UDP фейки</string>
+    <string name="stat_domains">Домены</string>
+
+    <string name="section_strategies">Стратегия перемешивания</string>
+    <string name="section_quick_settings">Быстрые настройки</string>
+    <string name="opt_domain_filter">Фильтр по спискам доменов</string>
+    <string name="opt_domain_filter_sub">Применять обход только к доменам из lists/ (рекомендуется)</string>
+    <string name="opt_udp_shuffle">QUIC / UDP Shuffle</string>
+    <string name="opt_udp_shuffle_sub">Перемешанная пачка фейк-блобов и QUIC zero-padding</string>
+    <string name="opt_boot_autostart">Автозапуск при включении</string>
+    <string name="opt_boot_autostart_sub">Запускать туннель после перезагрузки телефона</string>
+    <string name="opt_dns_label">DNS-сервер туннеля</string>
+
+    <string name="notif_channel_name">Zapret Shuffle VPN</string>
+    <string name="notif_stop">Остановить</string>
+</resources>
