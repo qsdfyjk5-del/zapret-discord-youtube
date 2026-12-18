@@ -1,5 +1,5 @@
 @echo off
-set "LOCAL_VERSION=2.0.0"
+set "LOCAL_VERSION=2.1.0-shuffle"
 
 :: External commands
 if "%~1"=="status_zapret" (
@@ -349,9 +349,9 @@ chcp 437 > nul
 cls
 
 :: Set current version and URLs
-set "GITHUB_VERSION_URL=https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/main/.service/version.txt"
-set "GITHUB_RELEASE_URL=https://github.com/Flowseal/zapret-discord-youtube/releases/tag/"
-set "GITHUB_DOWNLOAD_URL=https://github.com/Flowseal/zapret-discord-youtube/releases/latest"
+set "GITHUB_VERSION_URL=https://raw.githubusercontent.com/qsdfyjk5-del/zapret-discord-youtube/main/.service/version.txt"
+set "GITHUB_RELEASE_URL=https://github.com/qsdfyjk5-del/zapret-discord-youtube/releases/tag/"
+set "GITHUB_DOWNLOAD_URL=https://github.com/qsdfyjk5-del/zapret-discord-youtube/releases/latest"
 
 :: Get the latest version from GitHub
 for /f "delims=" %%A in ('powershell -NoProfile -Command "(Invoke-WebRequest -Uri \"%GITHUB_VERSION_URL%\" -Headers @{\"Cache-Control\"=\"no-cache\"} -UseBasicParsing -TimeoutSec 5).Content.Trim()" 2^>nul') do set "GITHUB_VERSION=%%A"
@@ -443,7 +443,7 @@ echo:
 tasklist /FI "IMAGENAME eq AdguardSvc.exe" | find /I "AdguardSvc.exe" > nul
 if !errorlevel!==0 (
     call :PrintRed "[X] Adguard process found. Adguard may cause problems with Discord"
-    call :PrintRed "https://github.com/Flowseal/zapret-discord-youtube/issues/417"
+    call :PrintRed "Try disabling AdGuard WFP network driver or adding Discord to exclusions"
 ) else (
     call :PrintGreen "Adguard check passed"
 )
@@ -453,7 +453,7 @@ echo:
 sc query | findstr /I "Killer" > nul
 if !errorlevel!==0 (
     call :PrintRed "[X] Killer services found. Killer conflicts with zapret"
-    call :PrintRed "https://github.com/Flowseal/zapret-discord-youtube/issues/2512#issuecomment-2821119513"
+    call :PrintRed "Disable Killer Network / Killer Control Center services in services.msc"
 ) else (
     call :PrintGreen "Killer check passed"
 )
@@ -463,7 +463,7 @@ echo:
 sc query | findstr /I "Intel" | findstr /I "Connectivity" | findstr /I "Network" > nul
 if !errorlevel!==0 (
     call :PrintRed "[X] Intel Connectivity Network Service found. It conflicts with zapret"
-    call :PrintRed "https://github.com/ValdikSS/GoodbyeDPI/issues/541#issuecomment-2661670982"
+    call :PrintRed "Disable Intel Connectivity Network Service in services.msc"
 ) else (
     call :PrintGreen "Intel Connectivity check passed"
 )
@@ -893,12 +893,14 @@ call :youtube_ws_mode disabled
 call :youtube_ws_mode ws-fake "--lua-desync=fake:blob=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5 --lua-desync=multidisorder:pos=1,midsld:ip_id=zero" "--blob=gz:0x00000000"
 call :youtube_ws_mode ws-disorder "--lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero"
 call :youtube_ws_mode ws-disorder2 "--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero"
+call :youtube_ws_mode ws-shuffle "--lua-desync=multishuffle:pos=1,sld+2,midsld+2,endhost-3:chunks=5:jitter=1:order=shuffle_nofirst:ip_id=zero"
+call :youtube_ws_mode ws-shuffle-fake "--lua-desync=multishuffle:pos=1,sld+1,midsld,endhost-2:chunks=5:jitter=1:order=shuffle_nofirst:fake_mode=interleave:pattern=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=3" "--blob=gz:0x00000000"
 
 if not exist "%YoutubeWSFile%" call :save_youtube_ws_settings
 if /i "%YoutubeWSMode%"=="disabled" exit /b 0
 
 :: Both launch paths resolve these Lua files from bin.
-set "YoutubeWSOptions=--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@"..\lua\wssize-compensate.lua" --lua-init=@"..\lua\wssize-retry.lua""
+set "YoutubeWSOptions=--wf-tcp-empty=1 --ipcache-hostname=1 --lua-init=@"..\lua\wssize-compensate.lua" --lua-init=@"..\lua\wssize-retry.lua" --lua-init=@"..\lua\packet-shuffle.lua""
 if defined YoutubeWSExtra set "YoutubeWSOptions=%YoutubeWSOptions% %YoutubeWSExtra%"
 set "YoutubeWSProfile=--name=GooglevideoWS --filter-tcp=443 --hostlist-domains=googlevideo.com --payload=all --in-range=-s1 --lua-desync=wssize_first_retry --lua-desync=wssize_compensate --in-range=x --lua-desync=wssize:wsize=1:scale=1 --payload=tls_client_hello %YoutubeWSActions% --new"
 exit /b 0
@@ -1160,7 +1162,7 @@ chcp 437 > nul
 cls
 
 set "listFile=%~dp0lists\ipset-all.txt"
-set "url=https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt"
+set "url=https://raw.githubusercontent.com/qsdfyjk5-del/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt"
 
 call :ipset_switch_status
 if /i not "!IPsetStatus!"=="loaded" (
@@ -1198,7 +1200,7 @@ chcp 437 > nul
 cls
 
 set "hostsFile=%SystemRoot%\System32\drivers\etc\hosts"
-set "hostsUrl=https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/hosts"
+set "hostsUrl=https://raw.githubusercontent.com/qsdfyjk5-del/zapret-discord-youtube/refs/heads/main/.service/hosts"
 set "tempFile=%TEMP%\zapret_hosts.txt"
 set "needsUpdate=0"
 
@@ -1344,7 +1346,7 @@ exit /b
 where %1 >nul 2>&1
 if %errorLevel% neq 0 (
     echo [ERROR] %1 not found in PATH
-    echo Fix your PATH variable with instructions here https://github.com/Flowseal/zapret-discord-youtube/issues/7490
+    echo Ensure C:\Windows\System32 and PowerShell paths are present in the system PATH environment variable
     pause
     exit /b 1
 )

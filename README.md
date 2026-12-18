@@ -1,11 +1,54 @@
 <div align="center">
 
-# <img src="https://cdn-icons-png.flaticon.com/128/5968/5968756.png" height=28 /> <a href="https://github.com/Flowseal/">Flowseal</a><a href="https://github.com/Flowseal/zapret-discord-youtube">/zapret-discord-youtube</a> <img src="https://cdn-icons-png.flaticon.com/128/1384/1384060.png" height=28 />
+# <a href="https://github.com/qsdfyjk5-del/zapret-discord-youtube">qsdfyjk5-del/zapret-discord-youtube</a> (Packet Shuffle Fork)
 
-**NEW**: Ускорение Telegram Desktop - https://github.com/Flowseal/tg-ws-proxy  
-Альтернатива https://github.com/bol-van/zapret-win-bundle  
-Также вы можете материально поддержать оригинального разработчика zapret2 [тут](https://github.com/bol-van/zapret2#%D0%BF%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0-donations)
+Модифицированный автономный форк `zapret-discord-youtube` на базе **zapret2 (`winws2.exe`)** с расширенным модулем **перемешивания пакетов** ([`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua)) для обхода DPI.
+
 </div>
+
+## 🔀 Модификации форка (перемешивание пакетов и автономность)
+
+### 1. Новый Lua-модуль перемешивания пакетов — [`lua/packet-shuffle.lua`](./lua/packet-shuffle.lua)
+В отличие от стандартных `multisplit` (строго прямой порядок) и `multidisorder` (строго обратный порядок), модуль добавляет три новых функции десинхронизации для `winws2.exe` (LuaJIT 2.1):
+
+- **`multishuffle`** — режет TCP-пакет (TLS ClientHello / HTTP / unknown) на `N` сегментов с опциональным случайным сдвигом границ (`jitter`) и автодоразбиением (`chunks`), перемешивает порядок отправки сегментов (`order=shuffle_nofirst|shuffle|evenodd|outside_in|reverse`), поддерживает `seqovl` на 1-м сегменте и подмешивает фейковые сегменты/блобы (`fake_mode=interleave|sandwich|prefix|random`, `fake_blobs=...`) строго с fooling-модификациями (`tcp_ts`, `tcp_seq`/`tcp_ack`, `ip_ttl`, `badsum`), не затрагивая реальные данные.
+- **`hostshuffle`** — находит диапазон SNI / HTTP Host, делит само доменное имя на несколько случайных фрагментов (`host_slices`), перемешивает все части пакета и переслаивает их поддельными доменами (`genhost` на основе `host=...`). Если диапазон хоста не найден, автоматически откатывается на `multishuffle`.
+- **`udp_shuffle`** — для UDP/QUIC/Discord Voice/STUN формирует перемешанную пачку разнородных фейковых пакетов (`blobs=...`), вставляя реальный UDP-пакет в случайную/серединную позицию (`real_pos=middle|random|first|last`) с опциональным случайным zero-padding (`pad_min`/`pad_max`, совместимым с RFC 9000 QUIC PADDING).
+
+### 2. Новые стратегии перемешивания пакетов
+Все новые стратегии автоматически видны в `service.bat` (`Install Service`) и `utils/test zapret.ps1`:
+
+| Стратегия | Основной механизм | Когда использовать |
+| --- | --- | --- |
+| [`general (SHUFFLE).bat`](./general%20(SHUFFLE).bat) | `multishuffle` (`shuffle_nofirst`, `jitter=1`, `interleave`, `tcp_ts=-600000`, `seqovl`) + `udp_shuffle` | Универсальная базовая стратегия перемешивания |
+| [`general (SHUFFLE BADSEQ).bat`](./general%20(SHUFFLE%20BADSEQ).bat) | `multishuffle` + `udp_shuffle` с fooling через `tcp_seq=-10000:tcp_ack=-66000` | Если провайдер/система режет TCP timestamps |
+| [`general (SHUFFLE HOST).bat`](./general%20(SHUFFLE%20HOST).bat) | `hostshuffle` (разрезка SNI/Host на 3 случайные части + перемешивание и фейковые хосты) + `udp_shuffle` | Против DPI с глубоким разбором SNI/Host |
+| [`general (SHUFFLE LIGHT).bat`](./general%20(SHUFFLE%20LIGHT).bat) | Чистое перемешивание TCP-сегментов + `seqovl` без TCP-фейков + облегчённый `udp_shuffle` | Минимальная нагрузка / если DPI режет фейк-пакеты |
+
+### 3. Новые режимы YouTube WS в `service.bat`
+В меню `service.bat` → `YouTube WS` добавлены режимы:
+- `ws-shuffle` — перемешивание сегментов для `googlevideo.com` (`multishuffle`, `order=shuffle_nofirst`, `jitter=1`).
+- `ws-shuffle-fake` — перемешивание сегментов с интерливингом фейковых пакетов (`tcp_seq=-10000:tcp_ack=-66000`).
+
+### 4. Автономная работа (без обращений к оригинальному репозиторию)
+- Автопроверка обновлений при запуске батников **отключена по умолчанию** (удалён флаг `utils/check_updates.enabled`).
+- Все URL в [`service.bat`](./service.bat) перенаправлены на данный форк (`qsdfyjk5-del/zapret-discord-youtube`).
+- Удалены GitHub-боты и крон-воркфлоу оригинального репозитория (`comment.yml`, `stale.yml`, `github-bot.yml`).
+
+### 5. Автоматические тесты
+Для проверки Lua-логики (потеря байт = 0, гарантия нелинейного порядка, изоляция fooling, `seqovl`, `hostshuffle`, `udp_shuffle`) и валидации всех `.bat`-стратегий добавлен набор тестов:
+```bash
+luajit tests/test_packet_shuffle.lua
+python3 tests/validate_repo.py
+```
+
+---
+
+<details>
+<summary><b>Оригинальная документация zapret-discord-youtube</b></summary>
+
+Основано на `Flowseal/zapret-discord-youtube` и [bol-van/zapret2](https://github.com/bol-van/zapret2).
+</details>
 
 > [!CAUTION]
 >
