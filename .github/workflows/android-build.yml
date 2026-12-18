@@ -9,6 +9,8 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,7 +35,7 @@ jobs:
           luajit tests/test_packet_shuffle.lua
           python3 tests/validate_repo.py
 
-      - name: Build Signed Debug APK
+      - name: Build Signed APK
         run: |
           chmod +x android/sync_assets.sh android/build_apk.sh
           ./android/build_apk.sh
@@ -44,3 +46,12 @@ jobs:
           name: zapret-shuffle-android-apk
           path: android/build/apk/out/zapret-shuffle-android.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1.0-mobile
+          name: Zapret Shuffle Android v2.1.0-mobile
+          target_commitish: mobile-android
+          make_latest: true
+          files: android/build/apk/out/zapret-shuffle-android.apk
