@@ -85,6 +85,9 @@ fi
 
 OUT_APK="$BUILD_DIR/out/zapret-shuffle-android.apk"
 "$APKSIGNER" sign \
+    --v1-signing-enabled true \
+    --v2-signing-enabled true \
+    --v3-signing-enabled true \
     --ks "$KEYSTORE" \
     --ks-pass "pass:$KS_PASS" \
     --key-pass "pass:$KS_PASS" \
